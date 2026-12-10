@@ -370,6 +370,7 @@ int execute_zremrangebyrank_command(zval*             object,
                                     zval*             return_value,
                                     zend_class_entry* ce);
 int execute_zrange_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
+int execute_zrevrange_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 int execute_zcard_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 /* ZADD command with options */
 int execute_zadd_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
@@ -401,6 +402,10 @@ int execute_zrevrangebyscore_command(zval*             object,
                                      zval*             return_value,
                                      zend_class_entry* ce);
 int execute_zrangebylex_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
+int execute_zrevrangebylex_command(zval*             object,
+                                   int               argc,
+                                   zval*             return_value,
+                                   zend_class_entry* ce);
 
 int execute_zdiff_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 int execute_zinter_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
@@ -526,6 +531,36 @@ int buffer_command_for_batch(valkey_glide_object* valkey_glide,
         }                                                                              \
         zval_ptr_dtor_nogc(return_value);                                              \
         RETURN_FALSE;                                                                  \
+    }
+
+/* Ultra-simple macro for ZREVRANGE method implementation */
+#define ZREVRANGE_METHOD_IMPL(class_name)                                            \
+    PHP_METHOD(class_name, zRevRange) {                                              \
+        if (execute_zrevrange_command(getThis(),                                     \
+                                      ZEND_NUM_ARGS(),                               \
+                                      return_value,                                  \
+                                      strcmp(#class_name, "ValkeyGlideCluster") == 0 \
+                                          ? get_valkey_glide_cluster_ce()            \
+                                          : get_valkey_glide_ce())) {                \
+            return;                                                                  \
+        }                                                                            \
+        zval_ptr_dtor_nogc(return_value);                                            \
+        RETURN_FALSE;                                                                \
+    }
+
+/* Ultra-simple macro for ZREVRANGEBYLEX method implementation */
+#define ZREVRANGEBYLEX_METHOD_IMPL(class_name)                                            \
+    PHP_METHOD(class_name, zRevRangeByLex) {                                              \
+        if (execute_zrevrangebylex_command(getThis(),                                     \
+                                           ZEND_NUM_ARGS(),                               \
+                                           return_value,                                  \
+                                           strcmp(#class_name, "ValkeyGlideCluster") == 0 \
+                                               ? get_valkey_glide_cluster_ce()            \
+                                               : get_valkey_glide_ce())) {                \
+            return;                                                                       \
+        }                                                                                 \
+        zval_ptr_dtor_nogc(return_value);                                                 \
+        RETURN_FALSE;                                                                     \
     }
 
 

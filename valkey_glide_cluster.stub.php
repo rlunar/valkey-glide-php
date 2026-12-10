@@ -1959,6 +1959,37 @@ class ValkeyGlideCluster
     public function zRangeByLex(string $key, string $min, string $max, int $offset = -1, int $count = -1): ValkeyGlideCluster|array|false;
 
     /**
+     * List the members of a sorted set by index, highest score first.
+     *
+     * @param string     $key    The sorted set.
+     * @param int        $start  The first index, counted from the highest score.
+     * @param int        $end    The last index.
+     * @param mixed|null $scores true or ['withscores' => true] to return member => score pairs.
+     * @return ValkeyGlideCluster|array|false The matching members, or members and scores.
+     *
+     * @see https://valkey.io/commands/zrange
+     *
+     * @example $valkey_glide->zRevRange('zs', 0, -1, true);
+     */
+    public function zRevRange(string $key, int $start, int $end, mixed $scores = null): ValkeyGlideCluster|array|false;
+
+    /**
+     * List members of a sorted set within a lexicographical range, in reverse order.
+     *
+     * @param string $key    The sorted set.
+     * @param string $max    The maximum member, such as '[Q' or '+'.
+     * @param string $min    The minimum member, such as '[J' or '-'.
+     * @param int    $offset Optional offset into the matching members. Needs $count.
+     * @param int    $count  Optional maximum number of members to return.
+     * @return ValkeyGlideCluster|array|false The matching members.
+     *
+     * @see https://valkey.io/commands/zrange
+     *
+     * @example $valkey_glide->zRevRangeByLex('captains', '[Q', '[J', 1, 2);
+     */
+    public function zRevRangeByLex(string $key, string $max, string $min, int $offset = -1, int $count = -1): ValkeyGlideCluster|array|false;
+
+    /**
      * @see ValkeyGlide::zrangebyscore
      */
     public function zRangeByScore(string $key, string $start, string $end, array $options = []): ValkeyGlideCluster|array|false;

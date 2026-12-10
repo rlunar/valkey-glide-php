@@ -5180,6 +5180,35 @@ class ValkeyGlideTest extends ValkeyGlideBaseTest
         }
     }
 
+    public function testZRevRange()
+    {
+        $key = uniqid('zrev:');
+        $this->valkey_glide->zAdd($key, 1, 'a', 2, 'b', 3, 'c');
+
+        $this->assertEquals(['c', 'b', 'a'], $this->valkey_glide->zRevRange($key, 0, -1));
+        $this->assertEquals(['b'], $this->valkey_glide->zRevRange($key, 1, 1));
+        $this->assertEquals(['c' => 3.0, 'b' => 2.0], $this->valkey_glide->zRevRange($key, 0, 1, true));
+        $this->assertEquals(['c' => 3.0], $this->valkey_glide->zRevRange($key, 0, 0, ['withscores' => true]));
+        $this->assertEquals([], $this->valkey_glide->zRevRange($key, 5, 10));
+
+        $this->valkey_glide->del($key);
+    }
+
+    public function testZRevRangeByLex()
+    {
+        $key = uniqid('zrevlex:');
+        foreach (range('a', 'g') as $c) {
+            $this->valkey_glide->zAdd($key, 0, $c);
+        }
+
+        $this->assertEquals(['c', 'b', 'a'], $this->valkey_glide->zRevRangeByLex($key, '[c', '-'));
+        $this->assertEquals(['g', 'f'], $this->valkey_glide->zRevRangeByLex($key, '+', '(e'));
+        $this->assertEquals(['b', 'a'], $this->valkey_glide->zRevRangeByLex($key, '[c', '-', 1, 2));
+        $this->assertEquals([], $this->valkey_glide->zRevRangeByLex($key, '-', '+'));
+
+        $this->valkey_glide->del($key);
+    }
+
     public function testZLexCount()
     {
         if (version_compare($this->version, '2.8.9') < 0) {

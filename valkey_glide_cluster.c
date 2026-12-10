@@ -1199,6 +1199,10 @@ ZREVRANGEBYSCORE_METHOD_IMPL(ValkeyGlideCluster)
 /* {{{ proto array ValkeyGlideCluster::zrangebylex(string key, string min, string max,
  *                                           [offset, count]) */
 ZRANGEBYLEX_METHOD_IMPL(ValkeyGlideCluster)
+
+ZREVRANGE_METHOD_IMPL(ValkeyGlideCluster)
+
+ZREVRANGEBYLEX_METHOD_IMPL(ValkeyGlideCluster)
 /* }}} */
 
 

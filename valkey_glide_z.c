@@ -626,7 +626,9 @@ int execute_zremrangebyscore_command(zval*             object,
     return result;
 }
 
-int execute_zrange_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
+/* Shared by zRange() and zRevRange(): ZRevRange makes the core add REV to ZRANGE */
+static int execute_zrange_family_command(
+    zval* object, int argc, zval* return_value, zend_class_entry* ce, enum RequestType cmd_type) {
     char*  key = NULL;
     size_t key_len;
     zval * z_start, *z_end, *options = NULL;
@@ -657,7 +659,7 @@ int execute_zrange_command(zval* object, int argc, zval* return_value, zend_clas
 
 
     int result = execute_z_generic_command(
-        valkey_glide, ZRange, &args, NULL, process_z_array_result, return_value);
+        valkey_glide, cmd_type, &args, NULL, process_z_array_result, return_value);
 
     /* If the command failed, clean up the return array */
     if (valkey_glide->is_in_batch_mode) {
@@ -668,6 +670,14 @@ int execute_zrange_command(zval* object, int argc, zval* return_value, zend_clas
 
 
     return result;
+}
+
+int execute_zrange_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
+    return execute_zrange_family_command(object, argc, return_value, ce, ZRange);
+}
+
+int execute_zrevrange_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
+    return execute_zrange_family_command(object, argc, return_value, ce, ZRevRange);
 }
 
 int execute_zcard_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
@@ -1048,8 +1058,10 @@ int execute_zrevrangebyscore_command(zval*             object,
     return result;
 }
 
-/* Execute a ZRANGEBYLEX command using the Valkey Glide client */
-int execute_zrangebylex_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
+/* Shared by zRangeByLex() and zRevRangeByLex(). For the reverse form the caller passes max then
+ * min, which is the order ZRANGE ... BYLEX REV expects. */
+static int execute_zrangebylex_family_command(
+    zval* object, int argc, zval* return_value, zend_class_entry* ce, enum RequestType cmd_type) {
     char*       key = NULL;
     size_t      key_len;
     zval *      z_min, *z_max, *options = NULL;
@@ -1126,7 +1138,7 @@ int execute_zrangebylex_command(zval* object, int argc, zval* return_value, zend
 
 
     int result = execute_z_generic_command(
-        valkey_glide, ZRangeByLex, &args, NULL, process_z_array_result, return_value);
+        valkey_glide, cmd_type, &args, NULL, process_z_array_result, return_value);
 
     /* Free the temporary options array if we created one */
     if (offset >= 0 && count >= 0) {
@@ -1141,6 +1153,19 @@ int execute_zrangebylex_command(zval* object, int argc, zval* return_value, zend
 
 
     return result;
+}
+
+/* Execute a ZRANGEBYLEX command using the Valkey Glide client */
+int execute_zrangebylex_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
+    return execute_zrangebylex_family_command(object, argc, return_value, ce, ZRangeByLex);
+}
+
+/* Execute a ZREVRANGEBYLEX command using the Valkey Glide client */
+int execute_zrevrangebylex_command(zval*             object,
+                                   int               argc,
+                                   zval*             return_value,
+                                   zend_class_entry* ce) {
+    return execute_zrangebylex_family_command(object, argc, return_value, ce, ZRevRangeByLex);
 }
 
 /* Execute a ZINTERCARD command using the Valkey Glide client */

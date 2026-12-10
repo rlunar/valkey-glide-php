@@ -63,6 +63,10 @@ ZREVRANGEBYSCORE_METHOD_IMPL(ValkeyGlide)
 /* {{{ proto array ValkeyGlide::zRangeByLex(string key, mixed min, mixed max [, array options | long
  * offset, long count]) */
 ZRANGEBYLEX_METHOD_IMPL(ValkeyGlide)
+
+ZREVRANGE_METHOD_IMPL(ValkeyGlide)
+
+ZREVRANGEBYLEX_METHOD_IMPL(ValkeyGlide)
 /* }}} */
 
 
