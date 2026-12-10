@@ -784,6 +784,14 @@ class ValkeyGlideCluster
     public function del(array|string $key, string ...$other_keys): ValkeyGlideCluster|int|false;
 
     /**
+     * @deprecated Use del() instead.
+     * @alias ValkeyGlideCluster::del
+     *
+     * @see ValkeyGlide::del()
+     */
+    public function delete(array|string $key, string ...$other_keys): ValkeyGlideCluster|int|false;
+
+    /**
      * @see ValkeyGlide::delex()
      */
     public function delex(string $key, ?array $options = null): ValkeyGlideCluster|int|false;

@@ -1173,6 +1173,16 @@ class ValkeyGlide
     public function del(array|string $key, string ...$other_keys): ValkeyGlide|int|false;
 
     /**
+     * @deprecated Use del() instead.
+     * @alias ValkeyGlide::del
+     *
+     * @see https://valkey.io/commands/del
+     *
+     * @example $valkey_glide->delete('legacy:key');
+     */
+    public function delete(array|string $key, string ...$other_keys): ValkeyGlide|int|false;
+
+    /**
      * Deletes a string key if its value meets the given condition.
      *
      * Not supported when compression is enabled.

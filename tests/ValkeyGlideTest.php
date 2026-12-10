@@ -1796,6 +1796,11 @@ class ValkeyGlideTest extends ValkeyGlideBaseTest
         $this->genericDelUnlink('DEL');
     }
 
+    public function testDeleteLegacyAlias()
+    {
+        $this->genericDelUnlink('delete');
+    }
+
     public function testUnlink()
     {
         if (version_compare($this->version, '4.0.0') < 0) {
