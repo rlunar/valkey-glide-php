@@ -2976,6 +2976,16 @@ class ValkeyGlide
     public function replicaof(?string $host = null, int $port = 6379): ValkeyGlide|bool|string;
 
     /**
+     * @deprecated Use replicaof() instead.
+     * @alias ValkeyGlide::replicaof
+     *
+     * @see https://valkey.io/commands/replicaof
+     *
+     * @example $valkey_glide->slaveof('10.0.0.5', 6380);
+     */
+    public function slaveof(?string $host = null, int $port = 6379): ValkeyGlide|bool|string;
+
+    /**
      * Starts a coordinated failover from the connected primary to one of its replicas.
      *
      * @param array|null $to Target replica as ['host' => string, 'port' => int], or null for auto-selection.

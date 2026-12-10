@@ -4187,6 +4187,26 @@ class ValkeyGlideTest extends ValkeyGlideBaseTest
         $client->close();
     }
 
+    public function testSlaveofLegacyAlias()
+    {
+        $this->assertTrue((new ReflectionMethod($this->valkey_glide, 'slaveof'))->isDeprecated());
+
+        $client = new ValkeyGlide();
+        $client->connect(
+            addresses: [['host' => '127.0.0.1', 'port' => 6382]]
+        );
+
+        try {
+            $this->assertTrue(@$client->slaveof('127.0.0.1', 6379));
+            $this->waitForRole($client, 'slave');
+        } finally {
+            @$client->slaveof();
+            $this->waitForRole($client, 'master');
+        }
+
+        $client->close();
+    }
+
     public function testReplicaofWithReplyLiteral()
     {
         $client = new ValkeyGlide();
