@@ -1662,6 +1662,51 @@ class ValkeyGlide
     public function geosearch(string $key, array|string $position, array|int|float $shape, string $unit, array $options = []): array;
 
     /**
+     * Search a geospatial set for members within a radius of a longitude and latitude.
+     * The reply is returned as rawCommand('GEORADIUS', ...) returns it, as in PHPRedis.
+     * Prefer geosearch() and geosearchstore() on new code.
+     *
+     * @param string     $key     The geospatial set.
+     * @param float      $lng     Longitude of the center.
+     * @param float      $lat     Latitude of the center.
+     * @param float      $radius  The radius.
+     * @param string     $unit    m, km, ft or mi.
+     * @param array|null $options 'WITHCOORD', 'WITHDIST', 'WITHHASH', 'ASC', 'DESC',
+     *                            'COUNT' => n or [n, true] for ANY, 'STORE' => key or
+     *                            'STOREDIST' => key. STORE[DIST] cannot be used with WITH*.
+     * @return mixed The matching members, entries with the WITH* data, or the stored count.
+     *
+     * @see https://valkey.io/commands/georadius
+     *
+     * @example $valkey_glide->georadius('cities', -121.84, 39.73, 30, 'mi', ['WITHDIST', 'ASC']);
+     */
+    public function georadius(string $key, float $lng, float $lat, float $radius, string $unit, ?array $options = []): mixed;
+
+    /**
+     * Read-only georadius() that may run on a replica. Does not accept STORE[DIST].
+     *
+     * @see ValkeyGlide::georadius
+     */
+    public function georadius_ro(string $key, float $lng, float $lat, float $radius, string $unit, ?array $options = []): mixed;
+
+    /**
+     * Like georadius(), but the center is an existing member of the set.
+     *
+     * @see https://valkey.io/commands/georadiusbymember
+     * @see ValkeyGlide::georadius
+     *
+     * @example $valkey_glide->georadiusbymember('cities', 'Chico', 30, 'mi');
+     */
+    public function georadiusbymember(string $key, string $member, float $radius, string $unit, ?array $options = []): mixed;
+
+    /**
+     * Read-only georadiusbymember() that may run on a replica. Does not accept STORE[DIST].
+     *
+     * @see ValkeyGlide::georadiusbymember
+     */
+    public function georadiusbymember_ro(string $key, string $member, float $radius, string $unit, ?array $options = []): mixed;
+
+    /**
      * Search a geospacial sorted set for members within a given area or range, storing the results into
      * a new set.
      *

@@ -151,6 +151,16 @@ int execute_geohash_command(zval* object, int argc, zval* return_value, zend_cla
 int execute_geodist_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 int execute_geopos_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 int execute_geosearch_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
+int execute_georadius_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
+int execute_georadius_ro_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
+int execute_georadiusbymember_command(zval*             object,
+                                      int               argc,
+                                      zval*             return_value,
+                                      zend_class_entry* ce);
+int execute_georadiusbymember_ro_command(zval*             object,
+                                         int               argc,
+                                         zval*             return_value,
+                                         zend_class_entry* ce);
 int execute_geosearchstore_command(zval*             object,
                                    int               argc,
                                    zval*             return_value,
@@ -239,6 +249,36 @@ int execute_geo_generic_command(valkey_glide_object*   valkey_glide,
         }                                                                         \
         zval_ptr_dtor_nogc(return_value);                                         \
         RETURN_FALSE;                                                             \
+    }
+
+/* Ultra-simple macro for GEORADIUS method implementation */
+#define GEORADIUS_METHOD_IMPL(class_name)                                            \
+    PHP_METHOD(class_name, georadius) {                                              \
+        if (execute_georadius_command(getThis(),                                     \
+                                      ZEND_NUM_ARGS(),                               \
+                                      return_value,                                  \
+                                      strcmp(#class_name, "ValkeyGlideCluster") == 0 \
+                                          ? get_valkey_glide_cluster_ce()            \
+                                          : get_valkey_glide_ce())) {                \
+            return;                                                                  \
+        }                                                                            \
+        zval_ptr_dtor_nogc(return_value);                                            \
+        RETURN_FALSE;                                                                \
+    }
+
+/* Ultra-simple macro for GEORADIUS_RO method implementation */
+#define GEORADIUS_RO_METHOD_IMPL(class_name)                                            \
+    PHP_METHOD(class_name, georadius_ro) {                                              \
+        if (execute_georadius_ro_command(getThis(),                                     \
+                                         ZEND_NUM_ARGS(),                               \
+                                         return_value,                                  \
+                                         strcmp(#class_name, "ValkeyGlideCluster") == 0 \
+                                             ? get_valkey_glide_cluster_ce()            \
+                                             : get_valkey_glide_ce())) {                \
+            return;                                                                     \
+        }                                                                               \
+        zval_ptr_dtor_nogc(return_value);                                               \
+        RETURN_FALSE;                                                                   \
     }
 
 /* Ultra-simple macro for GEORADIUSBYMEMBER method implementation */

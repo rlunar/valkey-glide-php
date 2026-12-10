@@ -210,6 +210,14 @@ GEOPOS_METHOD_IMPL(ValkeyGlide)
 /* {{{ proto array ValkeyGlide::geosearch(string key, array|string from, array|string by,
  * string|null radius_unit, string|null count, string|null sorting, string|null pattern) */
 GEOSEARCH_METHOD_IMPL(ValkeyGlide)
+
+GEORADIUS_METHOD_IMPL(ValkeyGlide)
+
+GEORADIUS_RO_METHOD_IMPL(ValkeyGlide)
+
+GEORADIUSBYMEMBER_METHOD_IMPL(ValkeyGlide)
+
+GEORADIUSBYMEMBER_RO_METHOD_IMPL(ValkeyGlide)
 /* }}} */
 
 /* {{{ proto long ValkeyGlide::geosearchstore(string dst, string src, array|string from,

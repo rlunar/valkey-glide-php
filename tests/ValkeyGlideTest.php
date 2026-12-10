@@ -9116,6 +9116,145 @@ class ValkeyGlideTest extends ValkeyGlideBaseTest
 
 
 
+    /* GEORADIUS, ported from PHPRedis: every call must match rawCommand() */
+    public function genericGeoRadiusTest($cmd)
+    {
+        if (! $this->minVersionCheck('3.2.0')) {
+            $this->markTestSkipped();
+        }
+
+        /* Chico */
+        $city = 'Chico';
+        $lng = -121.837478;
+        $lat = 39.728494;
+
+        $this->addCities('{gk}');
+
+        /* Pre tested with redis-cli.  We're just verifying proper delivery of distance and unit */
+        if ($cmd == 'georadius' || $cmd == 'georadius_ro') {
+            $this->assertEquals(['Chico'], $this->valkey_glide->$cmd('{gk}', $lng, $lat, 10, 'mi'));
+            $this->assertEquals(['Gridley', 'Chico'], $this->valkey_glide->$cmd('{gk}', $lng, $lat, 30, 'mi'));
+            $this->assertEquals(['Gridley', 'Chico'], $this->valkey_glide->$cmd('{gk}', $lng, $lat, 50, 'km'));
+            $this->assertEquals(['Gridley', 'Chico'], $this->valkey_glide->$cmd('{gk}', $lng, $lat, 50000, 'm'));
+            $this->assertEquals(['Gridley', 'Chico'], $this->valkey_glide->$cmd('{gk}', $lng, $lat, 150000, 'ft'));
+            $args = [$cmd, '{gk}', $lng, $lat, 500, 'mi'];
+
+            /* Test a bad COUNT argument */
+            foreach ([-1, 0, 'notanumber'] as $count) {
+                $this->assertFalse(@$this->valkey_glide->$cmd('{gk}', $lng, $lat, 10, 'mi', ['count' => $count]));
+            }
+        } else {
+            $this->assertEquals(['Chico'], $this->valkey_glide->$cmd('{gk}', $city, 10, 'mi'));
+            $this->assertEquals(['Gridley', 'Chico'], $this->valkey_glide->$cmd('{gk}', $city, 30, 'mi'));
+            $this->assertEquals(['Gridley', 'Chico'], $this->valkey_glide->$cmd('{gk}', $city, 50, 'km'));
+            $this->assertEquals(['Gridley', 'Chico'], $this->valkey_glide->$cmd('{gk}', $city, 50000, 'm'));
+            $this->assertEquals(['Gridley', 'Chico'], $this->valkey_glide->$cmd('{gk}', $city, 150000, 'ft'));
+            $args = [$cmd, '{gk}', $city, 500, 'mi'];
+
+            /* Test a bad COUNT argument */
+            foreach ([-1, 0, 'notanumber'] as $count) {
+                $this->assertFalse(@$this->valkey_glide->$cmd('{gk}', $city, 10, 'mi', ['count' => $count]));
+            }
+        }
+
+        /* Options */
+        $opts = ['WITHCOORD', 'WITHDIST', 'WITHHASH'];
+        $sortopts = ['', 'ASC', 'DESC'];
+        $storeopts = ['', 'STORE', 'STOREDIST'];
+
+        for ($i = 0; $i < count($opts); $i++) {
+            $subopts = array_slice($opts, 0, $i);
+            shuffle($subopts);
+
+            $subargs = $args;
+            foreach ($subopts as $opt) {
+                $subargs[] = $opt;
+            }
+
+            /* Cannot mix STORE[DIST] with the WITH* arguments */
+            $realstoreopts = count($subopts) == 0 ? $storeopts : [];
+
+            $base_subargs = $subargs;
+            $base_subopts = $subopts;
+
+            foreach ($realstoreopts as $store_type) {
+                for ($c = 0; $c < 3; $c++) {
+                    $subargs = $base_subargs;
+                    $subopts = $base_subopts;
+
+                    /* Add a count if we're past first iteration */
+                    if ($c > 0) {
+                        $subopts['count'] = $c;
+                        $subargs[] = 'count';
+                        $subargs[] = $c;
+                    }
+
+                    /* Adding optional sort */
+                    foreach ($sortopts as $sortopt) {
+                        $realargs = $subargs;
+                        $realopts = $subopts;
+
+                        if ($sortopt) {
+                            $realargs[] = $sortopt;
+                            $realopts[] = $sortopt;
+                        }
+
+                        if ($store_type) {
+                            $realopts[$store_type] = "{gk}-$store_type";
+                            $realargs[] = $store_type;
+                            $realargs[] = "{gk}-$store_type";
+                        }
+
+                        $ret1 = $this->rawCommandArray('{gk}', $realargs);
+                        if ($cmd == 'georadius' || $cmd == 'georadius_ro') {
+                            $ret2 = $this->valkey_glide->$cmd('{gk}', $lng, $lat, 500, 'mi', $realopts);
+                        } else {
+                            $ret2 = $this->valkey_glide->$cmd('{gk}', $city, 500, 'mi', $realopts);
+                        }
+
+                        $this->assertEquals($ret1, $ret2);
+                    }
+                }
+            }
+        }
+    }
+
+    public function testGeoRadius()
+    {
+        if (! $this->minVersionCheck('3.2.0')) {
+            $this->markTestSkipped();
+        }
+
+        $this->genericGeoRadiusTest('georadius');
+        $this->genericGeoRadiusTest('georadius_ro');
+    }
+
+    public function testGeoRadiusByMember()
+    {
+        if (! $this->minVersionCheck('3.2.0')) {
+            $this->markTestSkipped();
+        }
+
+        $this->genericGeoRadiusTest('georadiusbymember');
+        $this->genericGeoRadiusTest('georadiusbymember_ro');
+    }
+
+    public function testGeoRadiusPrefixedStore()
+    {
+        $this->addCities('{gk}');
+        $this->valkey_glide->setOption(ValkeyGlide::OPT_PREFIX, 'pfx:');
+        try {
+            $this->addCities('{gk}');
+            $stored = @$this->valkey_glide->georadius('{gk}', -121.837478, 39.728494, 30, 'mi', ['STORE' => '{gk}-dst']);
+            $this->assertEquals(2, $stored);
+            $this->assertEquals(2, $this->valkey_glide->zCard('{gk}-dst'));
+            $this->valkey_glide->del('{gk}', '{gk}-dst');
+        } finally {
+            $this->valkey_glide->setOption(ValkeyGlide::OPT_PREFIX, '');
+        }
+        $this->assertEquals(0, $this->valkey_glide->exists('{gk}-dst'));
+    }
+
     public function testGeoPos()
     {
         if (! $this->minVersionCheck('3.2.0')) {
