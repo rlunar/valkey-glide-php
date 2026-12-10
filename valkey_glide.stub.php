@@ -2458,9 +2458,8 @@ class ValkeyGlide
     public function blmove(string $src, string $dst, string $wherefrom, string $whereto, float $timeout): ValkeyGlide|string|false;
 
     /**
-     * @deprecated Use lMove() with RIGHT and LEFT instead.
-     *
      * Pop the last element of a list and push it onto the head of another list.
+     * Prefer lMove() with RIGHT and LEFT on new code.
      *
      * @see https://valkey.io/commands/rpoplpush
      *
@@ -2469,9 +2468,7 @@ class ValkeyGlide
     public function rpoplpush(string $src, string $dst): ValkeyGlide|string|false;
 
     /**
-     * @deprecated Use blmove() with RIGHT and LEFT instead.
-     *
-     * Blocking version of rpoplpush().
+     * Blocking version of rpoplpush(). Prefer blmove() with RIGHT and LEFT on new code.
      *
      * @see https://valkey.io/commands/brpoplpush
      *
