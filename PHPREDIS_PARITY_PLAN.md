@@ -43,6 +43,20 @@ Run each step on the cloud desktop, from the repo root unless noted. Times are e
 8. Needs `valkey-server` on PATH for `make test` (check `which valkey-server`). Stop servers after with `tests/stop-servers.sh`.
 9. Lint: `./lint.sh` (needs `composer install` from step 7).
 
+## Local test servers (valkey/valkey:9-alpine)
+
+Test against the latest `valkey/valkey:9-alpine` image, not a pinned version or host binaries.
+The default `make test` ports (6379, 7001-7006) are taken by other projects on this machine, so use:
+
+- Standalone: `127.0.0.1:6390`
+- Cluster: `127.0.0.1:7501-7503` (3 primaries)
+
+`.kiro/valkey-test-containers.sh up|down` (gitignored) starts and stops them. It uses podman if installed, else docker.
+
+Run a suite: `php -n -d extension=./modules/valkey_glide.so tests/TestValkeyGlide.php --class=ValkeyGlideTest --test=<substring> --port=6390`
+
+`ValkeyGlideClusterTest` hardcodes port 7001, so cluster checks use a short script against 7501 until that is fixed.
+
 ## Rules for every phase
 
 - Follow "Command Implementation Flow" in AGENTS.md (stub, helper, macro, tests).
