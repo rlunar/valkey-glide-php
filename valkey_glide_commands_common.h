@@ -378,6 +378,7 @@ int execute_getrange_command(zval* object, int argc, zval* return_value, zend_cl
 int execute_sort_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 int execute_sort_ro_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 
+int execute_keys_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 int execute_mget_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 int execute_rename_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 int execute_renamenx_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
@@ -681,6 +682,8 @@ int execute_unlink_command(zval* object, int argc, zval* return_value, zend_clas
 #define DECR_METHOD_IMPL(class_name) STANDARD_METHOD_IMPL(class_name, decr, execute_decr_command)
 
 #define MGET_METHOD_IMPL(class_name) STANDARD_METHOD_IMPL(class_name, mget, execute_mget_command)
+
+#define KEYS_METHOD_IMPL(class_name) STANDARD_METHOD_IMPL(class_name, keys, execute_keys_command)
 
 #define EXISTS_METHOD_IMPL(class_name) \
     STANDARD_METHOD_IMPL(class_name, exists, execute_exists_command)

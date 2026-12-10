@@ -2647,6 +2647,22 @@ class ValkeyGlide
     public function mget(array $keys): ValkeyGlide|array|false;
 
     /**
+     * Return all keys matching a glob-style pattern.
+     *
+     * KEYS blocks the server while it scans the whole keyspace. Prefer scan() in production.
+     * With OPT_PREFIX set, the prefix is added to the pattern and the returned names keep it,
+     * as in PHPRedis.
+     *
+     * @param string $pattern The glob-style pattern, such as 'user:*'.
+     * @return ValkeyGlide|array|false The matching key names.
+     *
+     * @see https://valkey.io/commands/keys
+     *
+     * @example $valkey_glide->keys('user:*');
+     */
+    public function keys(string $pattern): ValkeyGlide|array|false;
+
+    /**
      * Move a key to a different database on the same Valkey instance.
      *
      * @param string $key The key to move

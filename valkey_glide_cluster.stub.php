@@ -1242,6 +1242,13 @@ class ValkeyGlideCluster
     public function mget(array $keys): ValkeyGlideCluster|array|false;
 
     /**
+     * Runs KEYS on every primary and returns the combined list.
+     *
+     * @see ValkeyGlide::keys
+     */
+    public function keys(string $pattern): ValkeyGlideCluster|array|false;
+
+    /**
      * @see ValkeyGlide::mset
      */
     public function mset(array $key_values): ValkeyGlideCluster|bool;

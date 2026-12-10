@@ -510,6 +510,40 @@ int execute_decrby_command(zval* object, int argc, zval* return_value, zend_clas
     }
 }
 
+/* Execute a KEYS command using the Valkey Glide client. In cluster mode the core sends KEYS to
+ * every primary and concatenates the replies, as PHPRedis RedisCluster::keys() does. */
+int execute_keys_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
+    valkey_glide_object* valkey_glide;
+    char*                pattern     = NULL;
+    size_t               pattern_len = 0;
+
+    if (zend_parse_method_parameters(argc, object, "Os", &object, ce, &pattern, &pattern_len) ==
+        FAILURE) {
+        return 0;
+    }
+
+    valkey_glide = VALKEY_GLIDE_PHP_ZVAL_GET_OBJECT(valkey_glide_object, object);
+    if (!valkey_glide || !valkey_glide->glide_client) {
+        return 0;
+    }
+
+    core_command_args_t args           = {0};
+    args.glide_client                  = valkey_glide->glide_client;
+    args.cmd_type                      = Keys;
+    args.args[0].type                  = CORE_ARG_TYPE_STRING;
+    args.args[0].data.string_arg.value = pattern;
+    args.args[0].data.string_arg.len   = pattern_len;
+    args.arg_count                     = 1;
+
+    if (execute_core_command(valkey_glide, &args, NULL, process_core_array_result, return_value)) {
+        if (valkey_glide->is_in_batch_mode) {
+            ZVAL_COPY(return_value, object);
+        }
+        return 1;
+    }
+    return 0;
+}
+
 /* Execute an MGET command using the Valkey Glide client */
 int execute_mget_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
     valkey_glide_object* valkey_glide;

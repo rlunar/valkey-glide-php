@@ -1796,6 +1796,25 @@ class ValkeyGlideTest extends ValkeyGlideBaseTest
         $this->genericDelUnlink('DEL');
     }
 
+    public function testKeys()
+    {
+        $prefix = uniqid('keys:') . ':';
+        $names = [$prefix . 'a', $prefix . 'b', $prefix . 'c'];
+        foreach ($names as $name) {
+            $this->valkey_glide->set($name, 'v');
+        }
+        $this->valkey_glide->set(uniqid('other:'), 'v');
+
+        $found = $this->valkey_glide->keys($prefix . '*');
+        sort($found);
+        $this->assertEquals($names, $found);
+
+        $this->assertEquals([$prefix . 'b'], $this->valkey_glide->keys($prefix . 'b'));
+        $this->assertEquals([], $this->valkey_glide->keys($prefix . 'missing*'));
+
+        $this->valkey_glide->del($names);
+    }
+
     public function testDeleteLegacyAlias()
     {
         $this->genericDelUnlink('delete');

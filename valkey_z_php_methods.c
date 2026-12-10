@@ -815,6 +815,8 @@ DECR_METHOD_IMPL(ValkeyGlide)
 /* }}} */
 /* {{{ proto array ValkeyGlide::mget(array keys) */
 MGET_METHOD_IMPL(ValkeyGlide)
+
+KEYS_METHOD_IMPL(ValkeyGlide)
 /* }}} */
 
 /* {{{ proto boolean ValkeyGlide::flushDB([boolean async]) */

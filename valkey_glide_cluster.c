@@ -669,6 +669,8 @@ UNLINK_METHOD_IMPL(ValkeyGlideCluster)
 /* {{{ proto array ValkeyGlideCluster::mget(array keys) */
 MGET_METHOD_IMPL(ValkeyGlideCluster)
 
+KEYS_METHOD_IMPL(ValkeyGlideCluster)
+
 /* {{{ proto bool ValkeyGlideCluster::mset(array keyvalues) */
 MSET_METHOD_IMPL(ValkeyGlideCluster)
 
