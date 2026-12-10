@@ -769,6 +769,10 @@ LMOVE_METHOD_IMPL(ValkeyGlideCluster)
 
 BLMOVE_METHOD_IMPL(ValkeyGlideCluster)
 
+RPOPLPUSH_METHOD_IMPL(ValkeyGlideCluster)
+
+BRPOPLPUSH_METHOD_IMPL(ValkeyGlideCluster)
+
 /* {{{ proto long ValkeyGlideCluster::llen(string key)  */
 LLEN_METHOD_IMPL(ValkeyGlideCluster)
 /* }}} */

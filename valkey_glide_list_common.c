@@ -703,7 +703,20 @@ int execute_list_move_command(
     size_t               output_len;
 
     /* Parse parameters based on command type */
-    if (cmd_type == BLMove) {
+    if (cmd_type == BRPopLPush) {
+        /* BRPOPLPUSH: src, dst, timeout */
+        if (zend_parse_method_parameters(
+                argc, object, "Ossd", &object, ce, &src, &src_len, &dst, &dst_len, &timeout) ==
+            FAILURE) {
+            return 0;
+        }
+    } else if (cmd_type == RPopLPush) {
+        /* RPOPLPUSH: src, dst */
+        if (zend_parse_method_parameters(
+                argc, object, "Oss", &object, ce, &src, &src_len, &dst, &dst_len) == FAILURE) {
+            return 0;
+        }
+    } else if (cmd_type == BLMove) {
         /* BLMOVE: src, dst, wherefrom, whereto, timeout */
         if (zend_parse_method_parameters(argc,
                                          object,
@@ -738,6 +751,16 @@ int execute_list_move_command(
                                          &whereto_len) == FAILURE) {
             return 0;
         }
+    }
+
+    /* The core has no request type for the deprecated RPOPLPUSH and BRPOPLPUSH. Send the
+     * equivalent LMOVE src dst RIGHT LEFT and BLMOVE src dst RIGHT LEFT timeout. */
+    if (cmd_type == RPopLPush || cmd_type == BRPopLPush) {
+        cmd_type      = (cmd_type == BRPopLPush) ? BLMove : LMove;
+        wherefrom     = "RIGHT";
+        wherefrom_len = sizeof("RIGHT") - 1;
+        whereto       = "LEFT";
+        whereto_len   = sizeof("LEFT") - 1;
     }
 
     /* Get ValkeyGlide object */

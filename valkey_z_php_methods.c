@@ -409,6 +409,14 @@ LLEN_METHOD_IMPL(ValkeyGlide)
 BLMOVE_METHOD_IMPL(ValkeyGlide)
 /* }}} */
 
+/* {{{ proto string ValkeyGlide::rpoplpush(string src, string dst) */
+RPOPLPUSH_METHOD_IMPL(ValkeyGlide)
+/* }}} */
+
+/* {{{ proto string ValkeyGlide::brpoplpush(string src, string dst, int|float timeout) */
+BRPOPLPUSH_METHOD_IMPL(ValkeyGlide)
+/* }}} */
+
 /* {{{ proto string ValkeyGlide::lMove(string src, string dst, string wherefrom, string whereto) */
 LMOVE_METHOD_IMPL(ValkeyGlide)
 /* }}} */

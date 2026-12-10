@@ -2290,6 +2290,39 @@ class ValkeyGlideTest extends ValkeyGlideBaseTest
         $this->assertEquals(['a', 'c'], $this->valkey_glide->lRange($list2, 0, -1));
     }
 
+    public function testRPopLPush()
+    {
+        [$list1, $list2] = ['{l}rpl0', '{l}rpl1'];
+
+        $this->valkey_glide->del($list1, $list2);
+        $this->valkey_glide->rPush($list1, 'a', 'b', 'c');
+
+        $this->assertEquals('c', $this->valkey_glide->rpoplpush($list1, $list2));
+        $this->assertEquals('b', $this->valkey_glide->rpoplpush($list1, $list2));
+        $this->assertEquals(['a'], $this->valkey_glide->lRange($list1, 0, -1));
+        $this->assertEquals(['b', 'c'], $this->valkey_glide->lRange($list2, 0, -1));
+
+        // Empty source returns false
+        $this->valkey_glide->del($list1);
+        $this->assertFalse($this->valkey_glide->rpoplpush($list1, $list2));
+    }
+
+    public function testBRPopLPush()
+    {
+        [$list1, $list2] = ['{l}brpl0', '{l}brpl1'];
+
+        $this->valkey_glide->del($list1, $list2);
+        $this->valkey_glide->rPush($list1, 'a', 'b');
+
+        $this->assertEquals('b', $this->valkey_glide->brpoplpush($list1, $list2, 1));
+        $this->assertEquals(['a'], $this->valkey_glide->lRange($list1, 0, -1));
+        $this->assertEquals(['b'], $this->valkey_glide->lRange($list2, 0, -1));
+
+        // Timeout on an empty source returns false
+        $this->valkey_glide->del($list1);
+        $this->assertFalse($this->valkey_glide->brpoplpush($list1, $list2, 0.1));
+    }
+
     public function testMove()
     {
         // Version check if needed (move has been available since early Valkey versions)
