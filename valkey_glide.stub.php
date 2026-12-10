@@ -3938,6 +3938,86 @@ class ValkeyGlide
     public function sort(string $key, ?array $options = null): mixed;
 
     /**
+     * @deprecated Use sort() with options instead.
+     *
+     * Sort a list, set or sorted set, ascending, numeric.
+     *
+     * @param string      $key     The key to sort.
+     * @param string|null $pattern Optional BY pattern. Ignored when empty.
+     * @param mixed       $get     Optional GET pattern or array of patterns.
+     * @param int         $offset  LIMIT offset. LIMIT is sent only when $offset and $count are >= 0.
+     * @param int         $count   LIMIT count.
+     * @param string|null $store   Optional STORE destination. Ignored when empty.
+     * @return mixed The sorted elements, or the number stored with $store.
+     *
+     * @see https://valkey.io/commands/sort
+     * @see ValkeyGlide::sort()
+     *
+     * @example $valkey_glide->sortAsc('numbers');
+     */
+    public function sortAsc(string $key, ?string $pattern = null, mixed $get = null, int $offset = -1, int $count = -1, ?string $store = null): mixed;
+
+    /**
+     * @deprecated Use sort() with options instead.
+     *
+     * Sort a list, set or sorted set, ascending, lexicographic (ALPHA).
+     *
+     * @param string      $key     The key to sort.
+     * @param string|null $pattern Optional BY pattern. Ignored when empty.
+     * @param mixed       $get     Optional GET pattern or array of patterns.
+     * @param int         $offset  LIMIT offset. LIMIT is sent only when $offset and $count are >= 0.
+     * @param int         $count   LIMIT count.
+     * @param string|null $store   Optional STORE destination. Ignored when empty.
+     * @return mixed The sorted elements, or the number stored with $store.
+     *
+     * @see https://valkey.io/commands/sort
+     * @see ValkeyGlide::sort()
+     *
+     * @example $valkey_glide->sortAscAlpha('numbers');
+     */
+    public function sortAscAlpha(string $key, ?string $pattern = null, mixed $get = null, int $offset = -1, int $count = -1, ?string $store = null): mixed;
+
+    /**
+     * @deprecated Use sort() with options instead.
+     *
+     * Sort a list, set or sorted set, descending, numeric.
+     *
+     * @param string      $key     The key to sort.
+     * @param string|null $pattern Optional BY pattern. Ignored when empty.
+     * @param mixed       $get     Optional GET pattern or array of patterns.
+     * @param int         $offset  LIMIT offset. LIMIT is sent only when $offset and $count are >= 0.
+     * @param int         $count   LIMIT count.
+     * @param string|null $store   Optional STORE destination. Ignored when empty.
+     * @return mixed The sorted elements, or the number stored with $store.
+     *
+     * @see https://valkey.io/commands/sort
+     * @see ValkeyGlide::sort()
+     *
+     * @example $valkey_glide->sortDesc('numbers');
+     */
+    public function sortDesc(string $key, ?string $pattern = null, mixed $get = null, int $offset = -1, int $count = -1, ?string $store = null): mixed;
+
+    /**
+     * @deprecated Use sort() with options instead.
+     *
+     * Sort a list, set or sorted set, descending, lexicographic (ALPHA).
+     *
+     * @param string      $key     The key to sort.
+     * @param string|null $pattern Optional BY pattern. Ignored when empty.
+     * @param mixed       $get     Optional GET pattern or array of patterns.
+     * @param int         $offset  LIMIT offset. LIMIT is sent only when $offset and $count are >= 0.
+     * @param int         $count   LIMIT count.
+     * @param string|null $store   Optional STORE destination. Ignored when empty.
+     * @return mixed The sorted elements, or the number stored with $store.
+     *
+     * @see https://valkey.io/commands/sort
+     * @see ValkeyGlide::sort()
+     *
+     * @example $valkey_glide->sortDescAlpha('numbers');
+     */
+    public function sortDescAlpha(string $key, ?string $pattern = null, mixed $get = null, int $offset = -1, int $count = -1, ?string $store = null): mixed;
+
+    /**
      * This is simply a read-only variant of the sort command
      *
      * @see ValkeyGlide::sort()

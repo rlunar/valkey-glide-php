@@ -772,6 +772,14 @@ GETRANGE_METHOD_IMPL(ValkeyGlide)
 
 /* {{{ proto array ValkeyGlide::sort(string key [, array options]) */
 SORT_METHOD_IMPL(ValkeyGlide)
+
+SORTASC_METHOD_IMPL(ValkeyGlide)
+
+SORTASCALPHA_METHOD_IMPL(ValkeyGlide)
+
+SORTDESC_METHOD_IMPL(ValkeyGlide)
+
+SORTDESCALPHA_METHOD_IMPL(ValkeyGlide)
 /* }}} */
 
 /* {{{ proto array ValkeyGlide::sort_ro(string key [, array options]) */

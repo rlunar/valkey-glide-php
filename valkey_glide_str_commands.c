@@ -448,18 +448,12 @@ int process_sort_result(CommandResponse* response, void* output, zval* return_va
 }
 
 /* Execute a SORT command using the Valkey Glide client */
-int execute_sort_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
+/* Run SORT on key with a sort()-style options array. Shared by sort() and the sortAsc*() and
+ * sortDesc*() helpers */
+static int execute_sort_with_options(
+    zval* object, const char* key, size_t key_len, zval* z_opts, zval* return_value) {
     valkey_glide_object* valkey_glide;
-    char*                key     = NULL;
-    size_t               key_len = 0;
-    zval*                z_opts  = NULL;
     zend_bool            alpha = 0, desc = 0;
-
-    /* Parse parameters */
-    if (zend_parse_method_parameters(argc, object, "Os|a", &object, ce, &key, &key_len, &z_opts) ==
-        FAILURE) {
-        return 0;
-    }
 
     /* Get ValkeyGlide object */
     valkey_glide = VALKEY_GLIDE_PHP_ZVAL_GET_OBJECT(valkey_glide_object, object);
@@ -538,6 +532,114 @@ int execute_sort_command(zval* object, int argc, zval* return_value, zend_class_
     return 0;
 }
 
+
+int execute_sort_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
+    char*  key     = NULL;
+    size_t key_len = 0;
+    zval*  z_opts  = NULL;
+
+    if (zend_parse_method_parameters(argc, object, "Os|a", &object, ce, &key, &key_len, &z_opts) ==
+        FAILURE) {
+        return 0;
+    }
+    return execute_sort_with_options(object, key, key_len, z_opts, return_value);
+}
+
+/* The deprecated PHPRedis helpers sortAsc(), sortAscAlpha(), sortDesc() and sortDescAlpha():
+ * (key, pattern = null, get = null, offset = -1, count = -1, store = null). As in PHPRedis an
+ * empty pattern or store is ignored, LIMIT needs both offset and count >= 0, and an empty key
+ * returns false */
+static int execute_sort_helper_command(zval*             object,
+                                       int               argc,
+                                       zval*             return_value,
+                                       zend_class_entry* ce,
+                                       zend_bool         desc,
+                                       zend_bool         alpha) {
+    char *    key = NULL, *pattern = NULL, *store = NULL;
+    size_t    key_len = 0, pattern_len = 0, store_len = 0;
+    zval*     z_get  = NULL;
+    zend_long offset = -1, count = -1;
+
+    if (zend_parse_method_parameters(argc,
+                                     object,
+                                     "Os|s!z!lls!",
+                                     &object,
+                                     ce,
+                                     &key,
+                                     &key_len,
+                                     &pattern,
+                                     &pattern_len,
+                                     &z_get,
+                                     &offset,
+                                     &count,
+                                     &store,
+                                     &store_len) == FAILURE) {
+        return 0;
+    }
+
+    if (key_len == 0) {
+        return 0;
+    }
+
+    zval opts;
+    array_init(&opts);
+
+    if (pattern && pattern_len) {
+        add_assoc_stringl(&opts, "by", pattern, pattern_len);
+    }
+    if (offset >= 0 && count >= 0) {
+        zval limit;
+        array_init(&limit);
+        add_next_index_long(&limit, offset);
+        add_next_index_long(&limit, count);
+        add_assoc_zval(&opts, "limit", &limit);
+    }
+    if (z_get) {
+        /* GET patterns are sent as strings, as PHPRedis does */
+        zval gets;
+        array_init(&gets);
+        if (Z_TYPE_P(z_get) == IS_ARRAY) {
+            zval* z_ele;
+            ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(z_get), z_ele) {
+                add_next_index_str(&gets, zval_get_string(z_ele));
+            }
+            ZEND_HASH_FOREACH_END();
+        } else {
+            add_next_index_str(&gets, zval_get_string(z_get));
+        }
+        add_assoc_zval(&opts, "get", &gets);
+    }
+    add_assoc_string(&opts, "sort", desc ? "desc" : "asc");
+    if (alpha) {
+        add_assoc_bool(&opts, "alpha", 1);
+    }
+    if (store && store_len) {
+        add_assoc_stringl(&opts, "store", store, store_len);
+    }
+
+    int status = execute_sort_with_options(object, key, key_len, &opts, return_value);
+    zval_ptr_dtor(&opts);
+    return status;
+}
+
+int execute_sortasc_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
+    return execute_sort_helper_command(object, argc, return_value, ce, 0, 0);
+}
+
+int execute_sortascalpha_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
+    return execute_sort_helper_command(object, argc, return_value, ce, 0, 1);
+}
+
+int execute_sortdesc_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {
+    return execute_sort_helper_command(object, argc, return_value, ce, 1, 0);
+}
+
+int execute_sortdescalpha_command(zval*             object,
+                                  int               argc,
+                                  zval*             return_value,
+                                  zend_class_entry* ce) {
+    return execute_sort_helper_command(object, argc, return_value, ce, 1, 1);
+}
 
 /* Execute a SORT_RO command using the Valkey Glide client */
 int execute_sort_ro_command(zval* object, int argc, zval* return_value, zend_class_entry* ce) {

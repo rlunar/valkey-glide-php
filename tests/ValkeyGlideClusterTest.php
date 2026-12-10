@@ -116,6 +116,15 @@ class ValkeyGlideClusterTest extends ValkeyGlideTest
     {
         $this->markTestSkipped();
     }
+    /* sortAsc() and the other legacy sort helpers exist only on Redis in PHPRedis, not RedisCluster */
+    public function testSortLegacyHelpers()
+    {
+        $this->markTestSkipped();
+    }
+    public function testSortLegacyHelpersAreDeprecated()
+    {
+        $this->markTestSkipped();
+    }
     public function testWait()
     {
         $this->markTestSkipped();

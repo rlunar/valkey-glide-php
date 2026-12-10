@@ -2109,6 +2109,48 @@ class ValkeyGlideTest extends ValkeyGlideBaseTest
         }
     }
 
+    public function testSortLegacyHelpers()
+    {
+        $this->setupSort();
+        $names = ['Carol', 'Alice', 'Bob', 'Dave'];
+
+        $this->assertEquals(['1', '2', '3', '4'], @$this->valkey_glide->sortAsc('person:id'));
+        $this->assertEquals(['4', '3', '2', '1'], @$this->valkey_glide->sortDesc('person:id'));
+        $this->assertEquals(['3', '1', '2', '4'], @$this->valkey_glide->sortAsc('person:id', 'person:age_*'));
+        $this->assertEquals($names, @$this->valkey_glide->sortAsc('person:id', 'person:age_*', 'person:name_*'));
+        $this->assertEquals(array_reverse($names), @$this->valkey_glide->sortDesc('person:id', 'person:age_*', 'person:name_*'));
+
+        // LIMIT needs both offset and count
+        $this->assertEquals(['Alice', 'Bob'], @$this->valkey_glide->sortAsc('person:id', 'person:age_*', 'person:name_*', 1, 2));
+        $this->assertEquals($names, @$this->valkey_glide->sortAsc('person:id', 'person:age_*', 'person:name_*', 1));
+
+        // Several GET patterns, and an empty BY pattern is ignored
+        $this->assertEquals(['27', '2500', '34', '2000'], @$this->valkey_glide->sortAsc('person:id', '', ['person:age_*', 'person:salary_*'], 0, 2));
+
+        // STORE returns the number of stored elements
+        $dst = uniqid('sort:dst:');
+        $this->assertEquals(4, @$this->valkey_glide->sortDesc('person:id', null, null, -1, -1, $dst));
+        $this->assertEquals(['4', '3', '2', '1'], $this->valkey_glide->lRange($dst, 0, -1));
+        $this->valkey_glide->del($dst);
+
+        // ALPHA variants
+        $list = uniqid('sort:list:');
+        $this->valkey_glide->rPush($list, 'def', 'abc', 'ghi');
+        $this->assertEquals(['abc', 'def', 'ghi'], @$this->valkey_glide->sortAscAlpha($list));
+        $this->assertEquals(['ghi', 'def', 'abc'], @$this->valkey_glide->sortDescAlpha($list));
+        $this->valkey_glide->del($list);
+
+        // An empty key returns false, as in PHPRedis
+        $this->assertFalse(@$this->valkey_glide->sortAsc(''));
+    }
+
+    public function testSortLegacyHelpersAreDeprecated()
+    {
+        foreach (['sortAsc', 'sortAscAlpha', 'sortDesc', 'sortDescAlpha'] as $method) {
+            $this->assertTrue((new ReflectionMethod($this->valkey_glide, $method))->isDeprecated());
+        }
+    }
+
     public function testSortPrefix()
     {
 

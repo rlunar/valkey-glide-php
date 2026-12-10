@@ -376,6 +376,10 @@ int execute_delifeq_command(zval* object, int argc, zval* return_value, zend_cla
 int execute_delex_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 int execute_getrange_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 int execute_sort_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
+int execute_sortasc_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
+int execute_sortascalpha_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
+int execute_sortdesc_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
+int execute_sortdescalpha_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 int execute_sort_ro_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
 
 int execute_keys_command(zval* object, int argc, zval* return_value, zend_class_entry* ce);
@@ -868,6 +872,15 @@ int execute_unlink_command(zval* object, int argc, zval* return_value, zend_clas
     STANDARD_METHOD_IMPL(class_name, getRange, execute_getrange_command)
 
 #define SORT_METHOD_IMPL(class_name) STANDARD_METHOD_IMPL(class_name, sort, execute_sort_command)
+
+#define SORTASC_METHOD_IMPL(class_name) \
+    STANDARD_METHOD_IMPL(class_name, sortAsc, execute_sortasc_command)
+#define SORTASCALPHA_METHOD_IMPL(class_name) \
+    STANDARD_METHOD_IMPL(class_name, sortAscAlpha, execute_sortascalpha_command)
+#define SORTDESC_METHOD_IMPL(class_name) \
+    STANDARD_METHOD_IMPL(class_name, sortDesc, execute_sortdesc_command)
+#define SORTDESCALPHA_METHOD_IMPL(class_name) \
+    STANDARD_METHOD_IMPL(class_name, sortDescAlpha, execute_sortdescalpha_command)
 
 #define SORT_RO_METHOD_IMPL(class_name) \
     STANDARD_METHOD_IMPL(class_name, sort_ro, execute_sort_ro_command)
