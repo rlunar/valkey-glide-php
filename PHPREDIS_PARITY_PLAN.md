@@ -14,32 +14,40 @@ Run each step on the cloud desktop, from the repo root unless noted. Times are e
    `sudo dnf install -y php8.3-cli php8.3-devel php8.3-bcmath protobuf-c-devel protobuf-c-compiler libffi-devel openssl-devel gcc gcc-c++ make autoconf automake pkgconf composer git python3 unzip cmake perl`
 2. Install `cbindgen` (3 min): `cargo install cbindgen`
 3. Install protoc 3.20.3 (1 min). The AL2023 package is 3.19.6, below the 3.20.0 minimum, and only `make test` needs it:
-   ```
+
+   ```bash
    curl -LO https://github.com/protocolbuffers/protobuf/releases/download/v3.20.3/protoc-3.20.3-linux-aarch_64.zip
    unzip protoc-3.20.3-linux-aarch_64.zip -d $HOME/.local
    export PATH="$HOME/.local/bin:$PATH"
    protoc --version
    ```
+
    If `protoc-gen` conflicts with the dnf `protobuf-compiler`, do not install that package.
 4. Fetch the submodule (1 min): `git submodule update --init --recursive`
 5. Build the FFI library (10 to 20 min):
-   ```
+
+   ```bash
    python3 utils/patch_proto_and_rust.py
    cd valkey-glide/ffi && cargo build --release --locked && cd ../..
    ```
+
 6. Build the extension (2 min):
-   ```
+
+   ```bash
    phpize
    ./configure --enable-valkey-glide
    make build-modules-pre
    make
    ```
+
    Result: `modules/valkey_glide.so`. Check with `php -n -d extension=./modules/valkey_glide.so -m | grep valkey`.
 7. Test prerequisites (2 min):
-   ```
+
+   ```bash
    composer install --no-interaction --prefer-dist
    protoc --proto_path=./valkey-glide/glide-core/src/protobuf --php_out=./tests/ ./valkey-glide/glide-core/src/protobuf/connection_request.proto
    ```
+
 8. Needs `valkey-server` on PATH for `make test` (check `which valkey-server`). Stop servers after with `tests/stop-servers.sh`.
 9. Lint: `./lint.sh` (needs `composer install` from step 7).
 
@@ -69,6 +77,7 @@ Run a suite: `php -n -d extension=./modules/valkey_glide.so tests/TestValkeyGlid
 Built the extension on AL2023 and compared `ReflectionClass` methods against the phpredis stub names. The list matches the stub diff exactly.
 
 Corrections to the list:
+
 - `current`, `key`, `next`, `rewind`, `valid` belong to phpredis `RedisBlessScanIterator`, not `Redis`. Dropped.
 - `auth` appears only as a connect-option name in the stub, not a method (verify against phpredis `Redis::auth`; it does exist upstream, so keep it in Phase 2).
 - `bless` and `bitrangeintarray` are new Redis 8 commands. Move to the Redis-only skip list (Phase 5).
