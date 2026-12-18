@@ -28,7 +28,7 @@ Run each step on the cloud desktop, from the repo root unless noted. Times are e
 
    ```bash
    python3 utils/patch_proto_and_rust.py
-   cd valkey-glide/ffi && cargo build --release --locked && cd ../..
+   cd valkey-glide/ffi && GLIDE_NAME=GlidePHP GLIDE_VERSION=1.2.0 cargo build --release --locked && cd ../..
    ```
 
 6. Build the extension (2 min):
